@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Calorie Calculator & Diet Suggestion</title>
+<style>
+  :root{--accent:#2b6cb0;--muted:#6b7280}
+  body{font-family:Inter, system-ui, -apple-system,"Segoe UI",Roboto,Arial; margin:18px;background: url(https://www.google.com/url?sa=i&url=https%3A%2F%2Fwww.istockphoto.com%2Fphotos%2Fhealthy-lifestyle&psig=AOvVaw3hgturTngGqxu4P2NHatbj&ust=1764487229717000&source=images&cd=vfe&opi=89978449&ved=0CBUQjRxqFwoTCIjbuabplpEDFQAAAAAdAAAAABAE);;color:#0f172a}
+  .wrap{max-width:960px;margin:0 auto;background:#fff;padding:18px;border-radius:10px;box-shadow:0 8px 30px rgba(2,6,23,0.06)}
+  h1{margin:0 0 6px;font-size:22px}
+  .muted{color:var(--muted);margin-bottom:12px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  label{display:block;font-size:13px;margin-bottom:6px}
+  input, select, button, textarea{padding:8px;border-radius:8px;border:1px solid #e6e9ef;width:100%;box-sizing:border-box}
+  table{width:100%;border-collapse:collapse;margin-top:12px}
+  th,td{padding:8px;border-bottom:1px solid #eef2f6;text-align:left}
+  th{background:#f1f5f9}
+  .row{display:flex;gap:8px;align-items:center}
+  .small{font-size:13px;color:var(--muted)}
+  .controls{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  button.primary{background:var(--accent);color:white;border:none;cursor:pointer}
+  .center{text-align:center}
+  @media (max-width:720px){ .grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+   
+
+  <div class="wrap">
+    <h1>Calorie Calculator & Diet Planner</h1>
+    <p class="muted">Add ingredients to calculate calories, then tell us your stats to get a suggested daily target and a simple diet plan.</p>
+
+    <section>
+      <h3>1) Add ingredient</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <div style="width:320px">
+          <label>Ingredient (pick or custom)</label>
+          <select id="ingredientSelect"></select>
+        </div>
+        <div style="width:120px">
+          <label>Quantity</label>
+          <input id="qty" type="number" min="0" value="100"/>
+        </div>
+        <div style="width:140px">
+          <label>Unit</label>
+          <select id="unit">
+            <option value="g">g</option>
+            <option value="kg">kg</option>
+            <option value="ml">ml</option>
+            <option value="cup">cup</option>
+            <option value="piece">piece</option>
+          </select>
+        </div>
+        <div style="width:180px">
+          <label>Custom kcal per 100g (optional)</label>
+          <input id="customKcal" placeholder="e.g. 250"/>
+        </div>
+        <div style="align-self:end">
+          <button class="primary" id="addIng">Add Ingredient</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <table id="ingredientsTable">
+          <thead><tr><th>#</th><th>Ingredient</th><th>Qty</th><th>kcal</th><th>kcal per 100g</th><th class="center">Remove</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="row" style="justify-content:flex-end;margin-top:8px">
+          <div style="min-width:260px">
+            <strong>Total calories:</strong>
+            <div id="totalCal" style="font-size:18px">0 kcal</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr/>
+
+    <section>
+      <h3>2) Your stats (for daily calorie suggestion)</h3>
+      <div class="grid">
+        <div>
+          <label>Age</label>
+          <input id="age" type="number" value="25" min="10"/>
+        </div>
+        <div>
+          <label>Gender</label>
+          <select id="gender"><option value="male">Male</option><option value="female">Female</option></select>
+        </div>
+        <div>
+          <label>Weight (kg)</label>
+          <input id="weight" type="number" value="70" step="0.1"/>
+        </div>
+        <div>
+          <label>Height (cm)</label>
+          <input id="height" type="number" value="170"/>
+        </div>
+        <div>
+          <label>Activity level</label>
+          <select id="activity">
+            <option value="1.2">Sedentary (little/no exercise)</option>
+            <option value="1.375">Lightly active (1-3 days/wk)</option>
+            <option value="1.55" selected>Moderately active (3-5 days/wk)</option>
+            <option value="1.725">Very active (6-7 days/wk)</option>
+            <option value="1.9">Extra active (hard exercise)</option>
+          </select>
+        </div>
+        <div>
+          <label>Goal</label>
+          <select id="goal">
+            <option value="-500">Lose weight (~500 kcal deficit)</option>
+            <option value="0" selected>Maintain</option>
+            <option value="+300">Gain (~300 kcal surplus)</option>
+          </select>
+        </div>
+      </div>
+      <div class="controls" style="margin-top:8px">
+        <button id="calcTDEE" class="primary">Calculate Daily Target</button>
+        <button id="exportCSV">Export CSV</button>
+        <button id="clearAll">Clear All</button>
+      </div>
+
+      <div style="margin-top:12px">
+        <div><strong>BMR:</strong> <span id="bmrVal">-</span></div>
+        <div><strong>TDEE (maintenance):</strong> <span id="tdeeVal">-</span></div>
+        <div><strong>Suggested daily target:</strong> <span id="targetVal">-</span></div>
+      </div>
+    </section>
+
+    <hr/>
+
+    <section>
+      <h3>3) Suggested Diet Plan (quick)</h3>
+      <div class="small">This is a simple suggested split: Breakfast 25% / Lunch 35% / Snack 10% / Dinner 30% of daily calories.</div>
+      <div id="dietPlan" style="margin-top:10px"></div>
+    </section>
+
+    <hr/>
+    <div class="small">Disclaimer: This tool provides estimates only. For medical or dietary advice tailored to you, consult a registered dietitian or medical professional.</div>
+  </div>
+
+<script>
+/* ---------------------
+   Ingredient database
+   calories per 100g (approx)
+   --------------------- */
+const ING_DB = {
+  "White Rice (cooked)": 130,
+  "Brown Rice (cooked)": 111,
+  "Chicken Breast (cooked)": 165,
+  "Egg (whole)": 155,           // per 100g (1 large egg ~50g => ~78 kcal)
+  "Banana": 89,
+  "Apple": 52,
+  "Broccoli (cooked)": 35,
+  "Potato (boiled)": 87,
+  "Bread (white)": 265,
+  "Milk (whole, per 100ml)": 60,
+  "Olive Oil": 884,
+  "Almonds": 579,
+  "Paneer (cottage cheese)": 265,
+  "Yogurt (plain)": 59,
+  "Oats": 389,
+  "Sugar": 387,
+  "Butter": 717
+};
+
+/* helper: approximate conversions for common units to grams
+   - g : grams direct
+   - kg : *1000
+   - ml : assume ml ~ g for water-like foods (milk, water), otherwise user can override with custom kcal
+   - cup : approximate in grams per ingredient (best-effort)
+   - piece : approximate per-piece grams map (for some foods)
+*/
+const CUP_TO_G = {
+  "White Rice (cooked)": 158,
+  "Brown Rice (cooked)": 195,
+  "Oats": 81,
+  "Milk (whole, per 100ml)": 240,
+  "Yogurt (plain)": 245,
+  "Broccoli (cooked)": 156,
+  "Almonds": 143,
+  "Sugar": 200,
+  "Olive Oil": 216
+};
+const PIECE_TO_G = {
+  "Egg (whole)": 50,
+  "Banana": 118,
+  "Apple": 182
+};
+
+/* UI wiring */
+const ingredientSelect = document.getElementById('ingredientSelect');
+const qtyInput = document.getElementById('qty');
+const unitSelect = document.getElementById('unit');
+const customKcal = document.getElementById('customKcal');
+const addBtn = document.getElementById('addIng');
+const tbody = document.querySelector('#ingredientsTable tbody');
+const totalCalDiv = document.getElementById('totalCal');
+
+let items = [];
+
+// populate select
+(function populate(){
+  const keys = Object.keys(ING_DB);
+  keys.forEach(k=>{
+    const opt = document.createElement('option');
+    opt.value = k;
+    opt.textContent = k;
+    ingredientSelect.appendChild(opt);
+  });
+  const customOpt = document.createElement('option');
+  customOpt.value = '__custom';
+  customOpt.textContent = 'Custom ingredient (enter kcal per 100g below)';
+  ingredientSelect.appendChild(customOpt);
+})();
+
+function unitToGrams(name, qty, unit){
+  if(unit === 'g') return qty;
+  if(unit === 'kg') return qty * 1000;
+  if(unit === 'ml') {
+    // assume density ~1 g/ml for general liquids (milk, water); for others it's approximate
+    return qty;
+  }
+  if(unit === 'cup') {
+    const approx = CUP_TO_G[name] || 200; // fallback 200g per cup
+    return qty * approx;
+  }
+  if(unit === 'piece') {
+    const approx = PIECE_TO_G[name] || 1; // fallback 1 piece = 1g (user should use custom)
+    return qty * approx;
+  }
+  return qty; // fallback
+}
+
+function addIngredient(){
+  const name = ingredientSelect.value;
+  if(!name) return alert('Choose an ingredient or custom');
+  const qty = parseFloat(qtyInput.value) || 0;
+  if(qty <= 0) return alert('Enter quantity > 0');
+  const unit = unitSelect.value;
+  let kcalPer100 = null;
+  if(name === '__custom'){
+    const ck = parseFloat(customKcal.value);
+    if(!ck || ck <= 0) return alert('Enter custom kcal per 100g for the custom ingredient');
+    kcalPer100 = ck;
+  } else {
+    kcalPer100 = ING_DB[name];
+  }
+  const grams = unitToGrams(name === '__custom' ? 'Custom' : name, qty, unit);
+  const kcal = grams * (kcalPer100 / 100);
+  const entry = {name: (name==='__custom' ? 'Custom' : name), qty, unit, grams, kcal: +kcal.toFixed(2), kcalPer100};
+  items.push(entry);
+  renderTable();
+}
+
+function renderTable(){
+  tbody.innerHTML = '';
+  let total = 0;
+  items.forEach((it, idx)=>{
+    total += it.kcal;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${idx+1}</td>
+      <td>${it.name}</td>
+      <td>${it.qty} ${it.unit} (${it.grams} g)</td>
+      <td>${it.kcal.toFixed(2)} kcal</td>
+      <td>${it.kcalPer100} kcal/100g</td>
+      <td class="center"><button data-i="${idx}" class="rm">Remove</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  totalCalDiv.textContent = total.toFixed(2) + ' kcal';
+  attachRemove();
+  updateDietPreview(); // live update suggestions
+}
+
+function attachRemove(){
+  document.querySelectorAll('.rm').forEach(b=>{
+    b.onclick = (e)=>{
+      const i = +e.target.dataset.i;
+      items.splice(i,1);
+      renderTable();
+    }
+  });
+}
+
+// BMR & TDEE
+function calcBMR(weight, height, age, gender){
+  // Mifflin-St Jeor
+  if(gender === 'male') {
+    return 10*weight + 6.25*height - 5*age + 5;
+  } else {
+    return 10*weight + 6.25*height - 5*age - 161;
+  }
+}
+
+function calcTargets(){
+  const age = +document.getElementById('age').value;
+  const gender = document.getElementById('gender').value;
+  const weight = +document.getElementById('weight').value;
+  const height = +document.getElementById('height').value;
+  const activity = +document.getElementById('activity').value;
+  const goalAdj = +document.getElementById('goal').value;
+
+  if(!age || !weight || !height) return alert('Enter valid age, weight & height');
+
+  const bmr = calcBMR(weight, height, age, gender);
+  const tdee = bmr * activity;
+  const target = Math.round(tdee + goalAdj);
+
+  document.getElementById('bmrVal').textContent = Math.round(bmr) + ' kcal/day';
+  document.getElementById('tdeeVal').textContent = Math.round(tdee) + ' kcal/day';
+  document.getElementById('targetVal').textContent = target + ' kcal/day';
+
+  // update diet plan
+  buildDietPlan(target);
+}
+
+// Diet plan builder - simple proportional split
+function buildDietPlan(dailyCal){
+  if(!dailyCal || dailyCal <= 0) return;
+  const breakfast = Math.round(dailyCal * 0.25);
+  const lunch = Math.round(dailyCal * 0.35);
+  const snack = Math.round(dailyCal * 0.10);
+  const dinner = Math.round(dailyCal * 0.30);
+
+  const div = document.getElementById('dietPlan');
+  div.innerHTML = `
+    <h4>Suggested simple plan (estimates)</h4>
+    <ul>
+      <li><strong>Breakfast</strong> ~ ${breakfast} kcal — e.g. oats with milk & banana, or 2 eggs + toast.</li>
+      <li><strong>Lunch</strong> ~ ${lunch} kcal — e.g. rice/roti + chicken/fish/legumes + veg + small salad.</li>
+      <li><strong>Snack</strong> ~ ${snack} kcal — e.g. yogurt + fruit or a handful of nuts.</li>
+      <li><strong>Dinner</strong> ~ ${dinner} kcal — lighter meal: soup/salad + protein + small carbs.</li>
+    </ul>
+  `;
+}
+
+// when items list changes, preview target if already calculated
+function updateDietPreview(){
+  // no-op if target not set — we can optionally keep live preview, but keep simple
+}
+
+// export CSV
+function exportCSV(){
+  // CSV: Name,Quantity,Unit,Grams,kcal,kcalPer100
+  let csv = 'Ingredient,Quantity,Unit,Grams,kcal,kcalPer100\\n';
+  items.forEach(it=>{
+    csv += `"${it.name}",${it.qty},${it.unit},${it.grams},${it.kcal},${it.kcalPer100}\\n`;
+  });
+  csv += `Total,, , ,${(items.reduce((s,i)=>s+i.kcal,0)).toFixed(2)},\\n`;
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'calorie_export.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+// clear all
+function clearAll(){
+  if(!confirm('Clear ingredients and values?')) return;
+  items = [];
+  renderTable();
+  document.getElementById('bmrVal').textContent = '-';
+  document.getElementById('tdeeVal').textContent = '-';
+  document.getElementById('targetVal').textContent = '-';
+  document.getElementById('dietPlan').innerHTML = '';
+}
+
+/* Event wiring */
+addBtn.onclick = addIngredient;
+document.getElementById('calcTDEE').onclick = calcTargets;
+document.getElementById('exportCSV').onclick = exportCSV;
+document.getElementById('clearAll').onclick = clearAll;
+
+// keyboard enter support for adding
+qtyInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') addIngredient(); });
+
+// initialize with an example
+(function initSample(){
+  // add 1 cup cooked rice and 100g chicken by default as demo
+  // (but don't auto-add — just set defaults)
+  ingredientSelect.value = "White Rice (cooked)";
+  qtyInput.value = 100;
+  unitSelect.value = 'g';
+})();
+</script>
+</body>
+</html>

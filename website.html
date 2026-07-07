@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Student Attendance</title>
+<style>
+:root{--accent:#2b6cb0;--muted:#6b7280}
+body{font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; margin:0;background:#f7fafc;color:#0f172a}
+.container{max-width:900px;margin:32px auto;padding:20px;background:white;border-radius:12px;box-shadow:0 6px 20px rgba(2,6,23,0.08)}
+h1{margin:0 0 8px;font-size:22px}
+p.lead{margin:0 0 18px;color:var(--muted)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+input[type=text], input[type=date]{padding:8px 10px;border:1px solid #e6e9ef;border-radius:8px}
+button{background:var(--accent);color:white;border:none;padding:8px 12px;border-radius:8px;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent);border:1px solid #e6e9ef}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{padding:10px 8px;border-bottom:1px solid #eef2f6;text-align:left}
+th{background:#f1f5f9}
+.small{font-size:13px;color:var(--muted)}
+.actions{display:flex;gap:8px}
+.center{text-align:center}
+.empty{padding:24px;text-align:center;color:var(--muted)}
+footer{margin-top:18px;font-size:13px;color:var(--muted);text-align:right}
+@media (max-width:600px){.controls{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Student Attendance</h1>
+<p class="lead">A small, simple attendance app — add students, mark present/absent, save locally and export CSV.</p>
+
+
+<div class="controls">
+<input type="date" id="attDate" />
+<input type="text" id="newStudent" placeholder="Add student name (e.g. Rahul)" />
+<button id="addBtn">Add</button>
+<div style="flex:1"></div>
+<button id="saveBtn">Save</button>
+<button id="loadBtn" class="ghost">Load</button>
+<button id="exportBtn" class="ghost">Export CSV</button>
+<button id="resetBtn" class="ghost">Reset</button>
+</div>
+
+
+<div id="tableWrap">
+<table id="studentsTable">
+<thead>
+<tr>
+<th style="width:40px">#</th>
+<th>Name</th>
+<th class="center">Present</th>
+<th class="small">Notes</th>
+</tr>
+</thead>
+</html>
